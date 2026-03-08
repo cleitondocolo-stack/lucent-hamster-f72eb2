@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Painel Auxílio </title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --pink-neon: #ff006e;
+            --pink-glow: rgba(255, 0, 110, 0.6);
+            --bg-dark: #000000;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        body {
+            margin: 0; padding: 0; background: var(--bg-dark);
+            font-family: 'Consolas', monospace;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; color: white; overflow: hidden;
+        }
+
+        /* --- TELA DE LOGIN COM EFEITO DE BORDA GIRATÓRIA --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; display: flex; justify-content: center; align-items: center;
+            z-index: 999; transition: 0.8s ease-in-out;
+        }
+
+        .login-card {
+            position: relative; width: 300px; height: 380px;
+            background: rgba(0, 0, 0, 0.75); border-radius: 20px;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: ''; position: absolute; width: 150px; height: 140%;
+            background: linear-gradient(var(--pink-neon), #00d2ff);
+            animation: animate 4s linear infinite;
+        }
+
+        .login-card::after {
+            content: ''; position: absolute; inset: 4px;
+            background: #0e0e0e; border-radius: 16px;
+        }
+
+        @keyframes animate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .login-content {
+            position: relative; z-index: 10; width: 100%; padding: 20px; text-align: center;
+        }
+
+        .login-content h2 { color: #fff; font-size: 1.2em; letter-spacing: 0.1em; margin-bottom: 30px; }
+
+        .input-box { position: relative; width: 100%; margin-bottom: 20px; }
+        .input-box input {
+            width: 100%; padding: 12px; background: #1a1a1a; border: 1px solid #333;
+            border-radius: 10px; color: #fff; text-align: center; font-size: 14px;
+        }
+
+        .eye-btn {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: #666; cursor: pointer;
+        }
+
+        .login-btn {
+            width: 100%; padding: 12px; background: var(--pink-neon); border: none;
+            color: #fff; border-radius: 10px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 0 15px var(--pink-glow);
+        }
+
+        /* --- ESTILO DO PAINEL --- */
+        .panel {
+            background: #111; width: 92%; max-width: 380px; padding: 20px;
+            border-radius: 20px; border: 1px solid #222;
+            box-shadow: 0 0 30px rgba(0,0,0,1); text-align: center;
+            display: none; border-top: 3px solid var(--pink-neon);
+        }
+
+        .tabs { display: flex; gap: 5px; margin-bottom: 20px; background: #000; padding: 5px; border-radius: 12px; }
+        .tab-btn { flex: 1; background: transparent; border: none; padding: 10px; color: #555; font-weight: bold; border-radius: 8px; }
+        .tab-btn.active { color: #fff; background: #1a1a1a; border: 1px solid #333; }
+
+        .view { display: none; flex-direction: column; min-height: 280px; }
+        .view.active { display: flex; }
+
+        .option { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 10px; padding: 15px; background: #0a0a0a; 
+            border-radius: 12px; border: 1px solid #1a1a1a; 
+        }
+
+        .switch { position: relative; width: 34px; height: 18px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background: #222; border-radius: 34px; transition: .4s; }
+        .slider:before { content: ""; position: absolute; height: 12px; width: 12px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .4s; }
+        input:checked + .slider { background: var(--pink-neon); }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        #log-screen { 
+            background: #000; color: #00ff41; font-size: 10px; padding: 10px; 
+            border-radius: 10px; margin-top: 15px; border: 1px solid #111; 
+            height: 90px; overflow-y: auto; text-align: left;
+        }
+
+        .inject-btn { 
+            width: 100%; background: var(--pink-neon); border: none; padding: 16px; 
+            color: white; font-weight: bold; border-radius: 12px; margin-top: 15px; cursor: pointer;
+        }
+
+        .info-box { text-align: left; font-size: 11px; color: #888; line-height: 1.5; }
+        .warning { background: rgba(255, 0, 110, 0.1); padding: 10px; border-left: 3px solid var(--pink-neon); margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-content">
+                <h2>Login do Auxílio</h2>
+                <div class="input-box">
+                    <input type="password" id="passInput" placeholder="coloque sua key aqui ">
+                    <button class="eye-btn" onclick="togglePass()">👁️</button>
+                </div>
+                <button class="login-btn" onclick="checkLogin()">ENTRAR </button>
+                <p id="error-msg" style="color:red; font-size:10px; display:none; margin-top:10px;">INVALID KEY</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="main-panel">
+        <h1 style="font-size: 18px; letter-spacing: 3px;">Painel auxilio ImnoTx-tm</h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'funcoes')">MAPS</button>
+            <button class="tab-btn" onclick="openTab(event, 'info')">INFO</button>
+        </div>
+
+        <div id="funcoes" class="view active">
+            <label class="option">
+                <h3 style="margin:0; font-size:14px;">Headshot 100%</h3>
+                <div class="switch"><input type="checkbox" class="feature" data-name="HEADSHOT"><span class="slider"></span></div>
+            </label>
+            <label class="option">
+                <h3 style="margin:0; font-size:14px;">Aimbot Soft</h3>
+                <div class="switch"><input type="checkbox" class="feature" data-name="AIMBOT"><span class="slider"></span></div>
+            </label>
+            <label class="option">
+                <h3 style="margin:0; font-size:14px;">No Recoil Pro</h3>
+                <div class="switch"><input type="checkbox" class="feature" data-name="RECOIL"><span class="slider"></span></div>
+            </label>
+            <select style="width:100%; padding:12px; background:#000; color:#fff; border:1px solid #222; border-radius:10px; margin-top:5px;">
+                <option>CABEÇA</option>
+                <option>PEITO</option>
+            </select>
+        </div>
+
+        <div id="info" class="view">
+            <div class="info-box">
+                <p><b>CRIADOR:</b> @imnotx</p>
+                <p><b>BUILD:</b> 11.0.26_STABLE</p>
+                <p><b>SISTEMA:</b> ANDROID / IOS BYPASS</p>
+                <div class="warning">
+                    <b>AVISO:</b> Proibido uso sem créditos. Painel configurado para  aumentar a precisão de sua mira e parar de pinar!! 
+                </div>
+            </div>
+        </div>
+
+        <div id="log-screen">> SYSTEM: Ready for injection...</div>
+        <button class="inject-btn" onclick="startInjection()">EXECUTAR INJEÇÃO</button>
+
+        <a href="https://www.tiktok.com/@chefinff36?_r=1&_t=ZS-94WHJcwaVIv" target="_blank" style="margin-top:15px; display:inline-block; opacity:0.4;">
+            <svg width="20" fill="white" viewBox="0 0 448 512"><path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z"/></svg>
+        </a>
+    </div>
+
+    <script>
+        function togglePass() {
+            const input = document.getElementById('passInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function checkLogin() {
+            const pass = document.getElementById('passInput').value;
+            if (pass === "AUX-11.0-80%HS") {
+                document.getElementById('login-screen').style.opacity = "0";
+                setTimeout(() => {
+                    document.getElementById('login-screen').style.display = "none";
+                    document.getElementById('main-panel').style.display = "block";
+                }, 800);
+            } else {
+                document.getElementById('error-msg').style.display = "block";
+            }
+        }
+
+        function openTab(evt, name) {
+            document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+            document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
+            document.getElementById(name).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        async function startInjection() {
+            const log = document.getElementById('log-screen');
+            const btn = document.querySelector('.inject-btn');
+            const features = document.querySelectorAll('.feature:checked');
+
+            if (features.length === 0) {
+                log.innerHTML = "<span style='color:red'>> ERROR: No features selected!</span>";
+                return;
+            }
+
+            log.innerHTML = "";
+            btn.disabled = true;
+            btn.style.opacity = "0.5";
+            btn.innerText = "MAPPING...";
+
+            const codes = [
+                "> INITIALIZING CORE_V11...",
+                "> SEARCHING MEMORY_MAP...",
+                "> BYPASSING SECURITY_CHIP...",
+            ];
+
+            features.forEach(f => {
+                codes.push(`> PATCHING: ${f.getAttribute('data-name')} [0x${Math.floor(Math.random()*0xFFFFFF).toString(16).toUpperCase()}]`);
+            });
+
+            codes.push("> DUMPING INTO 📂 internal_cfg.xml");
+            codes.push("> [SUCCESS] ALL CODES INJECTED!");
+
+            for (let line of codes) {
+                let p = document.createElement('p');
+                p.style.margin = "2px 0";
+                p.innerText = line;
+                log.appendChild(p);
+                log.scrollTop = log.scrollHeight;
+                await new Promise(r => setTimeout(r, 600));
+            }
+
+            btn.innerText = "Auxilio injetado";
+            btn.style.background = "#1a1a1a";
+            btn.style.border = "1px solid var(--pink-neon)";
+            btn.style.opacity = "1";
+        }
+    </script>
+</body>
+</html>

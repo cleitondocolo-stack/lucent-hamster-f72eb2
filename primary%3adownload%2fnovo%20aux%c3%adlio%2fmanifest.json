@@ -1,0 +1,16 @@
+{
+  "name": "Painel Auxílio V11",
+  "short_name": "Auxilio V11",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#ff006e",
+  "icons": [
+    {
+      "src": "https://cdn.prod.website-files.com/6257adef93867e3d8405e67d/625944ad3547f33160a28f73_Discord%20Logos%20(2).png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
